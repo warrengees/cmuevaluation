@@ -1,5 +1,13 @@
   //const countries = <%- items %>;
   let chartInstance;
+  document.querySelector("input[name='name']")
+  .addEventListener("keyup", function() {
+    const value = this.value.toLowerCase();
+    document.querySelectorAll("tbody tr").forEach(row => {
+      const name = row.children[1].innerText.toLowerCase();
+      row.style.display = name.includes(value) ? "" : "none";
+    });
+});
   $('.flag-class').on('click',function(){
     const flag_url = $('.flag-class').data('flag');
     const country_name = $('.flag-class').data('cname');

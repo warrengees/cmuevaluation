@@ -29,7 +29,7 @@ exports.getAllCountries = async (req, res, next) => {
     /**TOP TWENTY */
       const top20 = [...items]
     .sort((a, b) => b.population - a.population)
-    .slice(0, 10);
+    .slice(0, 1);
      /* -------------------------
        FILTER BY NAME
     -------------------------- */
