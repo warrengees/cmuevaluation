@@ -49,13 +49,11 @@ app.use(function(req, res, next) {
   req.session.messages = [];
   next();
 });
-/*app.use('/chartjs', express.static(
+app.use('/chartjs', express.static(
   path.join(__dirname, 'node_modules/chart.js/dist')
-));*/
+));
 
-/*app.use('/bootstrap', express.static(
-  path.join(__dirname, 'node_modules/bootstrap/dist')
-));*/
+
 app.use('/jquery', express.static(path.join(__dirname, 'node_modules', 'jquery', 'dist')));
 app.use('/jquery-validation', express.static(path.join(__dirname, 'node_modules', 'jquery-validation', 'dist')));
 app.use('/bootstrap', express.static(path.join(__dirname, 'node_modules', 'bootstrap', 'dist')));
@@ -71,7 +69,11 @@ app.use(function(req, res, next) {
   next(createError(404));
 });
 
-
+// catch 404 and forward to error handler
+app.use(function(req, res, next) {
+    res.set('Cache-Control','no-store');
+    next();
+});
 // error handler
 app.use(function(err, req, res, next) {
   // set locals, only providing error in development

@@ -26,6 +26,10 @@ exports.getAllCountries = async (req, res, next) => {
       timeout: 10000
     });
 
+    /**TOP TWENTY */
+      const top20 = [...items]
+    .sort((a, b) => b.population - a.population)
+    .slice(0, 10);
      /* -------------------------
        FILTER BY NAME
     -------------------------- */
@@ -53,6 +57,7 @@ exports.getAllCountries = async (req, res, next) => {
     return res.render("dashboard", {
       title: "COUNTRIES DASHBOARD",
       items: paginatedItems,
+      top20:top20,
       currentPage: page,
       totalPages:totalPages,
       queryName: req.query.name || "",
