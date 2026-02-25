@@ -1,0 +1,18 @@
+/**
+ * Fileuploader
+ * Copyright (c) 2018 Innostudio.de
+ * Website: http://innostudio.de/fileuploader/
+ * Version: 2.1 (26-Nov-2018)
+ * Requires: jQuery v1.7.1 or later
+ * License: https://innostudio.de/fileuploader/documentation/#license
+ */
+@font-face {
+  font-family: 'font-fileuploader';
+  src:  url('font-fileuploader.eot');
+  src:  url('font-fileuploader.eot') format('embedded-opentype'),
+        url('font-fileuploader.ttf') format('truetype'),
+        url('font-fileuploader.woff') format('woff'),
+        url('font-fileuploader.svg') format('svg');
+  font-weight: normal;
+  font-style: normal;
+}

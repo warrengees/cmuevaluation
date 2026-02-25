@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMU Evaluation</title>
+
+  <!-- Styles -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/releases/v5.0.6/css/all.css" rel="stylesheet">
+  <link href="/assets/css/nucleo-icons.css" rel="stylesheet">
+  <link href="/assets/css/dashboard-design.css?v=1.0.0" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/favicon/favicon.ico">
+
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .video-scroll-container {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .footer {
+      height: 10px;
+      background: #333;
+      color: #fff;
+      text-align: center;
+      line-height: 10px;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+    }
+
+    .flag-img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body class="index-page">
+
+  <%- include('partials/dashboarditemnavbar'); %>
+
+  <div class="container mt-4 mb-5">
+     <h1 class="mb-4"> <%= title %></h1>
+    <form method="GET" action="" class="row mb-3">
+  <div class="col-md-4">
+    <input 
+      type="text" 
+      name="name" 
+      value="<%= queryName || '' %>"
+      class="form-control"
+      placeholder="Search by country name..."
+    >
+  </div>
+
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100">
+      Search
+    </button>
+  </div>
+   
+
+    <div class="video-scroll-container table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Region</th>
+            <th scope="col">Name</th>
+            <th scope="col">Capital</th>
+            <th scope="col">Language</th>
+            <th scope="col">Population</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% items.forEach(item => { %>
+            <tr>
+            
+                <td>
+                  <%= item.region %>
+                </td>
+         
+
+              <td>
+                <%= item.name.common %>
+              </td>
+
+              <td>
+                <%= item.capital?.[0] || 'N/A' %>
+              </td>
+
+              <td>
+                 <%= item.languages 
+      ? Object.values(item.languages).join(', ') 
+      : 'N/A' %>
+              </td>
+
+              <td>
+                <%= item.population.toLocaleString() %>
+              </td>
+
+              <td>
+
+              <button
+  type="button"
+  class="btn btn-sm btn-primary"
+  onclick='openFlagModal(<%- JSON.stringify(item.flags.png) %>, <%- JSON.stringify(item.name.common) %>)'>
+  Show Flag
+</button>
+       
+            
+              
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+ 
+<% if (totalPages > 1) { %>
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+
+    <!-- Previous -->
+    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+      <a class="page-link" href="?page=<%= currentPage - 1 %>">Previous</a>
+    </li>
+
+    <% for(let i = 1; i <= totalPages; i++) { %>
+      <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+        <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+      </li>
+    <% } %>
+
+    <!-- Next -->
+    <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+      <a class="page-link" href="?page=<%= currentPage + 1 %>">Next</a>
+    </li>
+
+  </ul>
+</nav>
+<% } %>
+  </div>
+<div class="modal fade" id="populationModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Top 20 Most Populated Countries</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <canvas id="populationChart"></canvas>
+      </div>
+
+    </div>
+  </div>
+</div>
+   <div class="modal fade" id="flagModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="flagTitle">Country Flag</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <img id="flagImage" 
+             src="" 
+             class="img-fluid rounded"
+             alt="Country Flag">
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+   const countries = <%- JSON.stringify(items) %>;
+  let chartInstance;
+function showPopulationChart() {
+
+  console.log("test");
+}
+  /*function showPopulationChart() {
+
+    // Sort by population (descending)
+    const top20 = countries
+      .sort((a, b) => b.population - a.population)
+      .slice(0, 20);
+
+    const labels = top20.map(c => c.name.common);
+    const data = top20.map(c => c.population);
+
+    const ctx = document.getElementById('populationChart').getContext('2d');
+
+    // Destroy previous chart if exists
+    if (chartInstance) {
+      chartInstance.destroy();
+    }
+
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Population',
+          data: data,
+          backgroundColor: 'rgba(54, 162, 235, 0.6)'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            ticks: { autoSkip: false }
+          }
+        }
+      }
+    });
+
+    const modal = new bootstrap.Modal(document.getElementById('populationModal'));
+    modal.show();
+  }*/
+
+    function openFlagModal(flagUrl, countryName) {
+      console.log(flagUrl);
+      console.log(countryName);
+      document.getElementById('flagImage').src = flagUrl;
+      document.getElementById('flagTitle').innerText = countryName + " Flag";
+
+      const modal = new bootstrap.Modal(document.getElementById('flagModal'));
+      modal.show();
+    }
+                
+  </script>
+
+<script src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!--<script src="/chartjs/chart.umd.min.js"></script>-->
+
+
+</body>
+</html>
