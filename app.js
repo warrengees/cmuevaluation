@@ -49,6 +49,14 @@ app.use(function(req, res, next) {
   req.session.messages = [];
   next();
 });
+app.use(
+  helmet.contentSecurityPolicy({
+    directives: {
+      defaultSrc: ["'self'"],
+      imgSrc: ["'self'", "data:", "https://flagcdn.com"],
+    },
+  })
+);
 app.use('/chartjs', express.static(
   path.join(__dirname, 'node_modules/chart.js/dist')
 ));
